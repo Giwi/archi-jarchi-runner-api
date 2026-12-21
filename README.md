@@ -92,7 +92,15 @@ docker build --build-arg ARCHI_UID="$(id -u)" -t archi-server .
 
 ### `POST /api/run`
 
-Request body:
+Request body (provide either `script` or `scriptPath`, not both):
+
+```json
+{
+  "correlationId": "string",
+  "scriptPath": "my-scripts/report.ajs",
+  "model": "path/name inside the /models volume"
+}
+```
 
 ```json
 {
@@ -108,6 +116,8 @@ Request body:
     `model/folder.xml`); otherwise coArchi reports an error in `stderr`.
   - a **file** (`.archimate`) is loaded with `--loadModel`.
 - `script` is the jArchi source, executed with `--script.runScript`.
+- `scriptPath` is resolved **inside `/scripts`** (path traversal is rejected). The
+  file is read and executed with the same prelude as inline `script`.
 
 Response (`200`), `503` when the server is busy (concurrency/queue limit
 reached), or `504` on timeout (same shape):

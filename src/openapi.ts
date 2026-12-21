@@ -45,7 +45,18 @@ export const openApiDocument = {
         type: 'object',
         properties: {
           correlationId: { type: 'string', minLength: 1, example: 'demo-1' },
-          script: { type: 'string', minLength: 1, description: 'jArchi source.' },
+          script: {
+            type: 'string',
+            minLength: 1,
+            description: 'jArchi source. Mutually exclusive with `scriptPath`.',
+          },
+          scriptPath: {
+            type: 'string',
+            minLength: 1,
+            description:
+              'Path to a jArchi script inside /scripts. Mutually exclusive with `script`.',
+            example: 'my-scripts/report.ajs',
+          },
           model: {
             type: 'string',
             minLength: 1,
@@ -55,7 +66,8 @@ export const openApiDocument = {
             example: 'my-model',
           },
         },
-        required: ['correlationId', 'script', 'model'],
+        oneOf: [{ required: ['script'] }, { required: ['scriptPath'] }],
+        required: ['correlationId', 'model'],
       },
       ResultPayload: {
         type: 'object',
@@ -238,7 +250,7 @@ export const openApiDocument = {
             content: { 'application/json': { schema: { $ref: '#/components/schemas/Error' } } },
           },
           '404': {
-            description: 'Model not found',
+            description: 'Model or script not found',
             content: { 'application/json': { schema: { $ref: '#/components/schemas/Error' } } },
           },
           '503': {

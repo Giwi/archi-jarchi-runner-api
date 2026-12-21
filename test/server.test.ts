@@ -127,6 +127,54 @@ describe('run endpoint validation', () => {
     });
     assert.equal(reply.status, 400);
   });
+
+  test('rejects missing or conflicting script fields', async () => {
+    const post = (body: unknown): Promise<Reply> =>
+      call('/api/run', {
+        method: 'POST',
+        headers: JSON_HEADERS,
+        body: JSON.stringify(body),
+      });
+
+    assert.equal((await post({ correlationId: 'x', model: 'm' })).status, 400);
+    assert.equal(
+      (
+        await post({
+          correlationId: 'x',
+          model: 'm',
+          script: 'console.log(1)',
+          scriptPath: 'report.ajs',
+        })
+      ).status,
+      400,
+    );
+  });
+
+  test('rejects a scriptPath that escapes the scripts volume', async () => {
+    const reply = await call('/api/run', {
+      method: 'POST',
+      headers: JSON_HEADERS,
+      body: JSON.stringify({
+        correlationId: 'x',
+        scriptPath: '../etc/passwd',
+        model: 'm',
+      }),
+    });
+    assert.equal(reply.status, 400);
+  });
+
+  test('returns 404 for a missing scriptPath', async () => {
+    const reply = await call('/api/run', {
+      method: 'POST',
+      headers: JSON_HEADERS,
+      body: JSON.stringify({
+        correlationId: 'x',
+        scriptPath: 'missing.ajs',
+        model: 'm',
+      }),
+    });
+    assert.equal(reply.status, 404);
+  });
 });
 
 describe('repository endpoints', () => {

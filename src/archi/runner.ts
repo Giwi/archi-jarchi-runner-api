@@ -1,4 +1,4 @@
-import { mkdir, mkdtemp, rm, stat, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
 import { config } from '../config.js';
@@ -46,6 +46,42 @@ async function resolveModel(model: string): Promise<ResolvedModel> {
     return { path: absolute, mode: 'file' };
   }
   throw new HttpError(400, `model path is neither a file nor a directory: ${trimmed}`);
+}
+
+/**
+ * Resolve a script path inside the scripts volume and read its source.
+ */
+async function readScriptFile(scriptPath: string): Promise<string> {
+  const trimmed = scriptPath.trim();
+  if (!trimmed) {
+    throw new HttpError(400, 'scriptPath must be a non-empty string');
+  }
+
+  const base = path.resolve(config.scriptsDir);
+  const absolute = path.resolve(base, trimmed);
+  const relative = path.relative(base, absolute);
+
+  // Ensure the resolved path stays within the scripts directory
+  if (relative === '' || relative.startsWith('..') || path.isAbsolute(relative)) {
+    throw new HttpError(400, 'scriptPath must reference a path inside the scripts volume');
+  }
+
+  let info;
+  try {
+    info = await stat(absolute);
+  } catch {
+    throw new HttpError(404, `script not found: ${trimmed}`);
+  }
+
+  if (!info.isFile()) {
+    throw new HttpError(400, `script path is not a file: ${trimmed}`);
+  }
+
+  try {
+    return await readFile(absolute, 'utf8');
+  } catch (error) {
+    throw new HttpError(500, `failed to read script: ${errorMessage(error)}`);
+  }
 }
 
 /**
@@ -119,10 +155,12 @@ async function spawnArchi(args: string[], cwd: string): Promise<ProcessResult> {
  * Run an Archi script based on a request body.
  */
 export async function runArchi(body: RunRequestBody): Promise<RunResult> {
+  const script =
+    body.script ?? (body.scriptPath !== undefined ? await readScriptFile(body.scriptPath) : '');
   return runArchiScript({
     correlationId: body.correlationId,
     model: body.model,
-    script: body.script,
+    script,
   });
 }
 

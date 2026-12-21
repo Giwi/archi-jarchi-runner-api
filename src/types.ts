@@ -4,8 +4,10 @@
 export interface RunRequestBody {
   /** Unique identifier for correlating logs and responses. */
   correlationId: string;
-  /** jArchi script source code to execute. */
-  script: string;
+  /** jArchi script source code to execute. Mutually exclusive with `scriptPath`. */
+  script?: string;
+  /** Path to a jArchi script inside the scripts volume. Mutually exclusive with `script`. */
+  scriptPath?: string;
   /** Path to model inside the models volume. Can be a directory (coArchi repo) or .archimate file. */
   model: string;
 }
