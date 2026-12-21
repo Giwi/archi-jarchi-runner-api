@@ -90,6 +90,11 @@ docker build --build-arg ARCHI_UID="$(id -u)" -t archi-server .
 
 ## 3. API
 
+A small built-in web console is served at `/` (`http://localhost:3000/`). It can
+run inline scripts or `/scripts` paths, export Mermaid views, and manage
+model/script repositories. Enter `API_KEY` in the header field when auth is
+enabled.
+
 ### `POST /api/run`
 
 Request body (provide either `script` or `scriptPath`, not both):

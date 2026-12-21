@@ -18,6 +18,22 @@ export default tseslint.config(
   ...tseslint.configs.recommended,
   prettier,
   {
+    files: ['public/**/*.js'],
+    languageOptions: {
+      globals: {
+        crypto: 'readonly',
+        document: 'readonly',
+        fetch: 'readonly',
+        Headers: 'readonly',
+        navigator: 'readonly',
+        performance: 'readonly',
+        sessionStorage: 'readonly',
+        setTimeout: 'readonly',
+        window: 'readonly',
+      },
+    },
+  },
+  {
     rules: {
       // The codebase uses `_req`/`_res`/`_next` for intentionally unused
       // Express handler parameters; let both eslint and tsc agree on that.

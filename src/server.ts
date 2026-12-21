@@ -1,3 +1,6 @@
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
 import express, { type NextFunction, type Request, type Response } from 'express';
 
 import { config } from './config.js';
@@ -21,6 +24,8 @@ function isBodyParserError(error: unknown): error is { status?: number; type: st
   );
 }
 
+const publicDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'public');
+
 /**
  * Create and configure the Express application.
  */
@@ -29,6 +34,9 @@ export function createApp(): express.Express {
 
   app.disable('x-powered-by');
   app.use(express.json({ limit: '10mb' }));
+
+  // Static web console (public; API calls made by the page still require auth).
+  app.use(express.static(publicDir));
 
   // Public health check endpoint.
   app.get('/health', (_req: Request, res: Response) => {

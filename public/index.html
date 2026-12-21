@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <title>archi-server · Console</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <a class="brand" href="/" aria-label="archi-server console">
+          <span class="brand-mark" aria-hidden="true"></span>
+          <span>archi-server</span>
+          <span class="brand-tag">console</span>
+        </a>
+
+        <nav class="tabs" aria-label="Console sections" role="tablist">
+          <button class="tab" type="button" role="tab" id="tab-run" aria-controls="panel-run" aria-selected="true" data-tab="run">Run</button>
+          <button class="tab" type="button" role="tab" id="tab-export" aria-controls="panel-export" aria-selected="false" data-tab="export">Export</button>
+          <button class="tab" type="button" role="tab" id="tab-repos" aria-controls="panel-repos" aria-selected="false" data-tab="repos">Repositories</button>
+        </nav>
+
+        <div class="topbar-tools">
+          <label class="api-key-field">
+            <span class="sr-only">API key (optional)</span>
+            <input id="api-key" type="password" placeholder="API key" title="Optional API key (x-api-key)" autocomplete="off" spellcheck="false" />
+          </label>
+          <span id="health" class="health" title="Checking API health">
+            <span class="health-dot" aria-hidden="true"></span>
+            <span id="health-text">Checking</span>
+          </span>
+        </div>
+      </div>
+    </header>
+
+    <main class="shell">
+      <section id="panel-run" class="panel" role="tabpanel" aria-labelledby="tab-run">
+        <div class="workspace">
+          <form id="run-form" class="card form-card" novalidate>
+            <div class="card-head">
+              <div>
+                <h2>Run script</h2>
+                <p class="sub">Execute inline jArchi source or a script from the <code>/scripts</code> volume.</p>
+              </div>
+            </div>
+
+            <div class="field-row">
+              <div class="field">
+                <label for="run-correlation">Correlation ID</label>
+                <div class="input-with-button">
+                  <input id="run-correlation" name="correlationId" type="text" required autocomplete="off" spellcheck="false" />
+                  <button id="new-correlation" class="btn btn-icon" type="button" title="Generate new correlation ID" aria-label="Generate new correlation ID">New</button>
+                </div>
+              </div>
+              <div class="field">
+                <label for="run-model">Model</label>
+                <input id="run-model" name="model" type="text" list="model-list" placeholder="my-model or model.archimate" required autocomplete="off" spellcheck="false" />
+                <p class="hint">Path inside <code>/models</code>.</p>
+              </div>
+            </div>
+
+            <fieldset class="field">
+              <legend>Script source</legend>
+              <div class="segmented" role="radiogroup" aria-label="Script source">
+                <label class="seg">
+                  <input type="radio" name="script-mode" value="inline" checked />
+                  <span>Inline</span>
+                </label>
+                <label class="seg">
+                  <input type="radio" name="script-mode" value="path" />
+                  <span>Path</span>
+                </label>
+              </div>
+            </fieldset>
+
+            <div id="run-inline-field" class="field">
+              <label for="run-script">jArchi source</label>
+              <textarea id="run-script" name="script" rows="12" spellcheck="false" placeholder="console.log('hello'); archiServer.setResult({ ok: true });"></textarea>
+              <p class="hint">A prelude exposes <code>archiServer.setResult(value)</code>.</p>
+            </div>
+
+            <div id="run-path-field" class="field" hidden>
+              <label for="run-script-path">Script path</label>
+              <input id="run-script-path" name="scriptPath" type="text" list="script-repo-list" placeholder="scripts-repo/report.ajs" autocomplete="off" spellcheck="false" />
+              <p class="hint">Relative path inside <code>/scripts</code>. Path traversal is rejected.</p>
+            </div>
+
+            <div class="form-actions">
+              <button id="run-submit" class="btn btn-primary" type="submit">Run script</button>
+              <span id="run-note" class="form-note" role="status" aria-live="polite"></span>
+            </div>
+          </form>
+
+          <div class="card output-card">
+            <div class="card-head">
+              <div>
+                <h2>Output</h2>
+                <p class="sub">Response from <code>POST /api/run</code>.</p>
+              </div>
+              <div id="run-badge" class="badge badge-idle">Idle</div>
+            </div>
+            <div id="run-output" class="output-empty">
+              Run a script to see stdout, stderr, and its result payload here.
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="panel-export" class="panel" role="tabpanel" aria-labelledby="tab-export" hidden>
+        <div class="workspace">
+          <form id="export-form" class="card form-card" novalidate>
+            <div class="card-head">
+              <div>
+                <h2>Export Mermaid</h2>
+                <p class="sub">Generate Markdown with Mermaid flowcharts from ArchiMate views.</p>
+              </div>
+            </div>
+
+            <div class="field-row">
+              <div class="field">
+                <label for="export-correlation">Correlation ID</label>
+                <input id="export-correlation" name="correlationId" type="text" required autocomplete="off" spellcheck="false" />
+              </div>
+              <div class="field">
+                <label for="export-model">Model</label>
+                <input id="export-model" name="model" type="text" list="model-list" placeholder="my-model or model.archimate" required autocomplete="off" spellcheck="false" />
+                <p class="hint">Path inside <code>/models</code>.</p>
+              </div>
+            </div>
+
+            <div class="field-row">
+              <div class="field">
+                <label for="export-view">View</label>
+                <input id="export-view" name="view" type="text" placeholder="View name or #id" autocomplete="off" />
+                <p class="hint">Optional. Mutually exclusive with folder.</p>
+              </div>
+              <div class="field">
+                <label for="export-folder">Folder</label>
+                <input id="export-folder" name="folder" type="text" placeholder="Parent/Child" autocomplete="off" />
+                <p class="hint">Optional. Exports every view under it.</p>
+              </div>
+            </div>
+
+            <div class="field-row">
+              <div class="field">
+                <label for="export-direction">Direction</label>
+                <select id="export-direction" name="direction">
+                  <option value="LR">Left to right (LR)</option>
+                  <option value="RL">Right to left (RL)</option>
+                  <option value="TB">Top to bottom (TB)</option>
+                  <option value="BT">Bottom to top (BT)</option>
+                </select>
+              </div>
+              <div class="field field-checkbox">
+                <label class="checkbox">
+                  <input id="export-relationships" name="relationships" type="checkbox" checked />
+                  <span>Include relationships</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="form-actions">
+              <button id="export-submit" class="btn btn-primary" type="submit">Export views</button>
+              <span id="export-note" class="form-note" role="status" aria-live="polite"></span>
+            </div>
+          </form>
+
+          <div class="card output-card">
+            <div class="card-head">
+              <div>
+                <h2>Output</h2>
+                <p class="sub">Response from <code>POST /api/export/mermaid</code>.</p>
+              </div>
+              <div id="export-badge" class="badge badge-idle">Idle</div>
+            </div>
+            <div id="export-output" class="output-empty">
+              Export a model to see generated Markdown and details here.
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="panel-repos" class="panel" role="tabpanel" aria-labelledby="tab-repos" hidden>
+        <div class="repos-toolbar">
+          <div>
+            <h2>Repositories</h2>
+            <p class="sub">Git-managed model and script repositories in <code>/models</code> and <code>/scripts</code>.</p>
+          </div>
+          <button id="refresh-repos" class="btn" type="button">Refresh</button>
+        </div>
+        <p id="repos-note" class="form-note" role="status" aria-live="polite"></p>
+
+        <div class="repo-grid">
+          <section class="card repo-card" aria-labelledby="models-heading">
+            <div class="card-head">
+              <div>
+                <h2 id="models-heading">Models</h2>
+                <p class="sub">Loaded from <code>/api/models</code>.</p>
+              </div>
+              <span id="models-count" class="count">0</span>
+            </div>
+            <div id="models-list" class="repo-list" aria-live="polite"></div>
+
+            <details class="disclosure">
+              <summary>Clone a model repository</summary>
+              <form id="models-clone-form" class="clone-form" data-kind="models" novalidate>
+                <div class="field">
+                  <label for="models-url">Git URL</label>
+                  <input id="models-url" name="url" type="url" placeholder="https://git.example.com/org/model.git" required autocomplete="off" spellcheck="false" />
+                </div>
+                <div class="field">
+                  <label for="models-id">ID</label>
+                  <input id="models-id" name="id" type="text" placeholder="Derived from URL if empty" autocomplete="off" spellcheck="false" />
+                </div>
+                <details class="disclosure inner">
+                  <summary>Optional settings</summary>
+                  <div class="field">
+                    <label for="models-branch">Branch</label>
+                    <input id="models-branch" name="branch" type="text" placeholder="Remote HEAD" autocomplete="off" spellcheck="false" />
+                  </div>
+                  <div class="field">
+                    <label for="models-username">Username</label>
+                    <input id="models-username" name="username" type="text" placeholder="oauth2" autocomplete="off" spellcheck="false" />
+                  </div>
+                  <div class="field">
+                    <label for="models-token">Token</label>
+                    <input id="models-token" name="token" type="password" autocomplete="off" />
+                  </div>
+                </details>
+                <div class="form-actions">
+                  <button class="btn btn-primary" type="submit">Clone model</button>
+                </div>
+              </form>
+            </details>
+          </section>
+
+          <section class="card repo-card" aria-labelledby="scripts-heading">
+            <div class="card-head">
+              <div>
+                <h2 id="scripts-heading">Scripts</h2>
+                <p class="sub">Loaded from <code>/api/scripts</code>.</p>
+              </div>
+              <span id="scripts-count" class="count">0</span>
+            </div>
+            <div id="scripts-list" class="repo-list" aria-live="polite"></div>
+
+            <details class="disclosure">
+              <summary>Clone a script repository</summary>
+              <form id="scripts-clone-form" class="clone-form" data-kind="scripts" novalidate>
+                <div class="field">
+                  <label for="scripts-url">Git URL</label>
+                  <input id="scripts-url" name="url" type="url" placeholder="https://git.example.com/org/scripts.git" required autocomplete="off" spellcheck="false" />
+                </div>
+                <div class="field">
+                  <label for="scripts-id">ID</label>
+                  <input id="scripts-id" name="id" type="text" placeholder="Derived from URL if empty" autocomplete="off" spellcheck="false" />
+                </div>
+                <details class="disclosure inner">
+                  <summary>Optional settings</summary>
+                  <div class="field">
+                    <label for="scripts-branch">Branch</label>
+                    <input id="scripts-branch" name="branch" type="text" placeholder="Remote HEAD" autocomplete="off" spellcheck="false" />
+                  </div>
+                  <div class="field">
+                    <label for="scripts-username">Username</label>
+                    <input id="scripts-username" name="username" type="text" placeholder="oauth2" autocomplete="off" spellcheck="false" />
+                  </div>
+                  <div class="field">
+                    <label for="scripts-token">Token</label>
+                    <input id="scripts-token" name="token" type="password" autocomplete="off" />
+                  </div>
+                </details>
+                <div class="form-actions">
+                  <button class="btn btn-primary" type="submit">Clone scripts</button>
+                </div>
+              </form>
+            </details>
+          </section>
+        </div>
+      </section>
+    </main>
+
+    <datalist id="model-list"></datalist>
+    <datalist id="script-repo-list"></datalist>
+
+    <footer class="footer">
+      <span>archi-server console</span>
+      <a href="/openapi.json" target="_blank" rel="noopener">OpenAPI document</a>
+    </footer>
+
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>

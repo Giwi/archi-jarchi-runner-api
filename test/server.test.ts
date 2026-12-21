@@ -54,6 +54,15 @@ async function call(pathname: string, init?: RequestInit): Promise<Reply> {
 }
 
 describe('system endpoints', () => {
+  test('GET / serves the web console', async () => {
+    const response = await fetch(base + '/');
+    assert.equal(response.status, 200);
+    assert.match(response.headers.get('content-type') ?? '', /text\/html/);
+    const html = await response.text();
+    assert.match(html, /archi-server/);
+    assert.match(html, /\/app\.js/);
+  });
+
   test('GET /health is public', async () => {
     const reply = await call('/health');
     assert.equal(reply.status, 200);
