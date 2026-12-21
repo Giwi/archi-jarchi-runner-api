@@ -6,7 +6,7 @@ and returns the script output. It also manages git-backed model and script
 repositories inside the mounted volumes.
 
 - **Runtime**: Node.js 22 + TypeScript, Archi 5.6 with its bundled Temurin JRE 21.
-- **Plugins**: jArchi `1.11.0`, coArchi `0.9.7`.
+- **Plugins**: jArchi `1.11.0`, coArchi `1.0.0`.
 - **Volumes**: `/scripts` (jArchi user scripts) and `/models` (coArchi repos / `.archimate` files).
 - **Repositories**: git-managed sub-folders of those volumes, cloned/synced over **HTTPS** with an access token.
 
@@ -35,9 +35,9 @@ flowchart LR
 |-----------|---------|-------------|--------|
 | Archi     | 5.6.0   | JRE 21      | Requested base. |
 | jArchi    | **1.11.0** | Archi >= 5.5.0 | jArchi **1.12 requires Archi >= 5.8**, so it cannot run on 5.6. 1.11.0 ships the same GraalVM 24.1.2 JS engine. |
-| coArchi   | 0.9.7   | Archi >= 4.9.0 | Latest 0.9.x, compatible with 5.6. |
+| coArchi   | 1.0.0   | Archi >= 5.6.0 | Current public release, compatible with 5.6. |
 
-> If jArchi 1.12 is mandatory, move the base to Archi 5.8+ (coArchi 0.9.7 still fits).
+> If jArchi 1.12 is mandatory, move the base to Archi 5.8+ (coArchi 1.0.0 still fits).
 
 ## 1. Fetch the binaries
 
@@ -47,7 +47,7 @@ Binaries live under `vendor/` (git-ignored) and are copied into the image.
 scripts/fetch-archi.sh
 ```
 
-This downloads Archi 5.6 and coArchi 0.9.7. jArchi's compiled binary is not
+This downloads Archi 5.6 and coArchi 1.0.0. jArchi's compiled binary is not
 publicly downloadable, so either:
 
 1. drop the provided `jarchi*.archiplugin` into `vendor/plugins/`,

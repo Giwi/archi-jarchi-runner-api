@@ -11,7 +11,7 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 ARCHI_VERSION="${ARCHI_VERSION:-5.6.0}"
-COARCHI_VERSION="${COARCHI_VERSION:-0.9.7}"
+COARCHI_VERSION="${COARCHI_VERSION:-1.0.0}"
 
 VENDOR="$ROOT/vendor"
 CACHE="$VENDOR/cache"
